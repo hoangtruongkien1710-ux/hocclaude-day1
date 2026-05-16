@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartHRM Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+
+    .sidebar {
+      width: 290px;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      overflow-y: auto;
+      position: fixed;
+      height: 100vh;
+      padding: 20px 14px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2563eb;
+      margin-bottom: 28px;
+      padding: 0 10px;
+    }
+
+    .menu-group {
+      margin-bottom: 10px;
+    }
+
+    .menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      user-select: none;
+    }
+
+    .menu-header:hover {
+      background: #f3f4f6;
+    }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .menu-icon {
+      width: 22px;
+      text-align: center;
+    }
+
+    .arrow {
+      transition: transform 0.25s;
+      color: #6b7280;
+    }
+
+    .menu-group.active .arrow {
+      transform: rotate(180deg);
+    }
+
+    .submenu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      margin-left: 20px;
+    }
+
+    .menu-group.active .submenu {
+      max-height: 500px;
+    }
+
+    .submenu a {
+      display: block;
+      text-decoration: none;
+      color: #374151;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 6px;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .submenu a:hover {
+      background: #eff6ff;
+      color: #2563eb;
+    }
+
+    .submenu a.active {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    /* MAIN */
+
+    .main {
+      margin-left: 290px;
+      width: calc(100% - 290px);
+      padding: 24px;
+    }
+
+    .topbar {
+      background: white;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+
+    .topbar h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .topbar p {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      background: #2563eb;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+
+    .card-value {
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+
+    .panel h2 {
+      margin-bottom: 18px;
+      font-size: 20px;
+    }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-name {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .task-project {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .deadline {
+      color: #dc2626;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-box {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .module-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .module-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .module-desc {
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    @media(max-width: 992px) {
+      .sidebar {
+        width: 90px;
+      }
+
+      .main {
+        margin-left: 90px;
+        width: calc(100% - 90px);
+      }
+
+      .menu-text,
+      .arrow,
+      .submenu,
+      .logo-text {
+        display: none;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar">
+
+    <div class="logo">
+      <span class="logo-text">SmartHRM</span>
+    </div>
+
+    <!-- Organization -->
+
+    <div class="menu-group active">
+
+      <div class="menu-header" onclick="toggleMenu(this)">
+        <div class="menu-left">
+          <div class="menu-icon">🏢</div>
+          <div class="menu-text">Tổ chức công ty</div>
+        </div>
+
+        <div class="arrow">⌄</div>
+      </div>
+
+      <div class="submenu">
+        <a href="#" class="active">Tổng quan</a>
+        <a href="#">Phòng ban</a>
+        <a href="#">Nhân sự</a>
+        <a href="#">Sơ đồ tổ chức</a>
+        <a href="#">Phân quyền</a>
+      </div>
+
+    </div>
+
+    <!-- Attendance -->
+
+    <div class="menu-group">
+
+      <div class="menu-header" onclick="toggleMenu(this)">
+        <div class="menu-left">
+          <div class="menu-icon">⏱️</div>
+          <div class="menu-text">Chấm công</div>
+        </div>
+
+        <div class="arrow">⌄</div>
+      </div>
+
+      <div class="submenu">
+        <a href="#">Check-in / Check-out</a>
+        <a href="#">Lịch làm việc</a>
+        <a href="#">Ca làm việc</a>
+        <a href="#">Nghỉ phép</a>
+        <a href="#">Tổng hợp công</a>
+      </div>
+
+    </div>
+
+    <!-- Payroll -->
+
+    <div class="menu-group">
+
+      <div class="menu-header" onclick="toggleMenu(this)">
+        <div class="menu-left">
+          <div class="menu-icon">💰</div>
+          <div class="menu-text">Tính lương</div>
+        </div>
+
+        <div class="arrow">⌄</div>
+      </div>
+
+      <div class="submenu">
+        <a href="#">Bảng lương</a>
+        <a href="#">Công thức lương</a>
+        <a href="#">Thưởng KPI</a>
+        <a href="#">Khấu trừ</a>
+        <a href="#">Phiếu lương</a>
+      </div>
+
+    </div>
+
+    <!-- Project -->
+
+    <div class="menu-group active">
+
+      <div class="menu-header" onclick="toggleMenu(this)">
+        <div class="menu-left">
+          <div class="menu-icon">📁</div>
+          <div class="menu-text">Quản lý dự án</div>
+        </div>
+
+        <div class="arrow">⌄</div>
+      </div>
+
+      <div class="submenu">
+        <a href="#">Danh sách dự án</a>
+        <a href="#">Kanban Board</a>
+        <a href="#">Timeline</a>
+        <a href="#">Deadline</a>
+        <a href="#">Milestone</a>
+      </div>
+
+    </div>
+
+    <!-- Task -->
+
+    <div class="menu-group active">
+
+      <div class="menu-header" onclick="toggleMenu(this)">
+        <div class="menu-left">
+          <div class="menu-icon">✅</div>
+          <div class="menu-text">Công việc</div>
+        </div>
+
+        <div class="arrow">⌄</div>
+      </div>
+
+      <div class="submenu">
+        <a href="#">Task cá nhân</a>
+        <a href="#">Task phòng ban</a>
+        <a href="#">Task quá hạn</a>
+        <a href="#">Hiệu suất</a>
+      </div>
+
+    </div>
+
+    <!-- Report -->
+
+    <div class="menu-group">
+
+      <div class="menu-header" onclick="toggleMenu(this)">
+        <div class="menu-left">
+          <div class="menu-icon">📊</div>
+          <div class="menu-text">Báo cáo</div>
+        </div>
+
+        <div class="arrow">⌄</div>
+      </div>
+
+      <div class="submenu">
+        <a href="#">Báo cáo nhân sự</a>
+        <a href="#">Báo cáo lương</a>
+        <a href="#">Báo cáo KPI</a>
+        <a href="#">Báo cáo dự án</a>
+      </div>
+
+    </div>
+
+    <!-- Setting -->
+
+    <div class="menu-group">
+
+      <div class="menu-header" onclick="toggleMenu(this)">
+        <div class="menu-left">
+          <div class="menu-icon">⚙️</div>
+          <div class="menu-text">Cài đặt</div>
+        </div>
+
+        <div class="arrow">⌄</div>
+      </div>
+
+      <div class="submenu">
+        <a href="#">Thông tin công ty</a>
+        <a href="#">Thông báo</a>
+        <a href="#">Bảo mật</a>
+        <a href="#">API</a>
+      </div>
+
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+
+  <main class="main">
+
+    <div class="topbar">
+
+      <div>
+        <h1>Dashboard quản lý nội bộ</h1>
+        <p>Hệ thống quản lý nhân sự - dự án - chấm công - tính lương</p>
+      </div>
+
+      <div class="profile">
+        <button class="btn">+ Tạo task</button>
+        <div class="avatar">AD</div>
+      </div>
+
+    </div>
+
+    <!-- CARDS -->
+
+    <div class="dashboard-grid">
+
+      <div class="card">
+        <div class="card-title">Nhân sự đang làm việc</div>
+        <div class="card-value">128</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dự án đang triển khai</div>
+        <div class="card-value">12</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Task sắp tới hạn</div>
+        <div class="card-value">26</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Task quá hạn</div>
+        <div class="card-value">5</div>
+      </div>
+
+    </div>
+
+    <!-- CONTENT -->
+
+    <div class="content-grid">
+
+      <div class="panel">
+
+        <h2>Danh sách công việc gần đây</h2>
+
+        <div class="task-item">
+          <div>
+            <div class="task-name">Thiết kế giao diện dashboard</div>
+            <div class="task-project">Dự án: HRM Mobile App</div>
+          </div>
+
+          <div class="deadline">16/05/2026</div>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-name">Xây dựng API tính lương</div>
+            <div class="task-project">Dự án: Payroll System</div>
+          </div>
+
+          <div class="deadline">20/05/2026</div>
+        </div>
+
+        <div class="task-item">
+          <div>
+            <div class="task-name">Kiểm thử module chấm công</div>
+            <div class="task-project">Dự án: Attendance</div>
+          </div>
+
+          <div class="deadline">22/05/2026</div>
+        </div>
+
+      </div>
+
+      <div class="panel">
+
+        <h2>Kiến trúc AppScript</h2>
+
+        <div class="status-box">
+          Có thể tách thành nhiều file để dễ nâng cấp
+        </div>
+
+        <div class="module-box">
+          <div class="module-title">Code.gs</div>
+          <div class="module-desc">
+            Xử lý backend Apps Script, routing, đọc ghi Google Sheet.
+          </div>
+        </div>
+
+        <div class="module-box">
+          <div class="module-title">Index.html</div>
+          <div class="module-desc">
+            File giao diện chính chứa sidebar, dashboard.
+          </div>
+        </div>
+
+        <div class="module-box">
+          <div class="module-title">Sidebar.html</div>
+          <div class="module-desc">
+            Tách menu sidebar riêng để dễ mở rộng module.
+          </div>
+        </div>
+
+        <div class="module-box">
+          <div class="module-title">Dashboard.html</div>
+          <div class="module-desc">
+            Hiển thị thống kê dashboard.
+          </div>
+        </div>
+
+        <div class="module-box">
+          <div class="module-title">Project.html</div>
+          <div class="module-desc">
+            Quản lý dự án, task, timeline.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+
+  function toggleMenu(element) {
+    const parent = element.parentElement;
+    parent.classList.toggle('active');
+  }
+
+</script>
+
+</body>
+</html>
